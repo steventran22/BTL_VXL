@@ -1,9 +1,12 @@
+.vscode/
+build/
 Debug/
 Release/
 *.o
 *.d
 *.elf
-*.map
-*.su
-*.list
-.metadata/
+*.hex
+*.bin
+.env
+.env.*
+!.env.example
