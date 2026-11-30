@@ -24,6 +24,13 @@
 /* USER CODE BEGIN Includes */
 #include "scheduler.h"
 #include "software_timer.h"
+#include "global.h"
+#include "button.h"
+#include "traffic_light.h"
+#include "dht20.h"
+#include "lcd.h"
+#include "display.h"
+#include "fsm_mode.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -63,16 +70,9 @@ static void MX_TIM2_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-void toggle_PA5(void) {
-    HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
-}
-
-void toggle_PC9(void) {
-    HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_9);
-}
-
-void one_shot_test(void) {
-    HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
+/* LED LD2 (PA5) nhay 1 s de bao he thong dang chay */
+void led_heartbeat(void) {
+    HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
 }
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
@@ -114,14 +114,26 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-  HAL_TIM_Base_Start_IT(&htim2);
   SCH_Init();
 
-  SCH_Add_Task(timerRun, 0, 1);        // Chay software timer moi 10 ms
-  SCH_Add_Task(toggle_PA5, 0, 50);     // Nhay moi 500 ms
-  SCH_Add_Task(toggle_PC9, 0, 100);    // Nhay moi 1000 ms
-  SCH_Add_Task(one_shot_test, 300, 0); // Chay 1 lan sau 3 giay roi tu xoa
-  /* USER CODE END 2 */
+  global_init();
+  button_init();
+  traffic_init();
+  dht20_init();
+  lcd_init();            /* khoi tao LCD bang chuoi one-shot task, khong dung HAL_Delay */
+  fsm_mode_init();
+
+  HAL_TIM_Base_Start_IT(&htim2);
+
+  /* Tick cua scheduler = 10 ms. Thu tu them task quyet dinh thu tu chay khi cung den han. */
+  SCH_Add_Task(timerRun,           0, 1);     /* software timer      : 10 ms  */
+  SCH_Add_Task(button_task,        0, 1);     /* doc nut + chong doi : 10 ms  */
+  SCH_Add_Task(fsm_mode_run,       0, 1);     /* may trang thai      : 10 ms  */
+  SCH_Add_Task(lcd_task,           0, 5);     /* day LCD             : 50 ms  */
+  SCH_Add_Task(display_task,       0, 20);    /* dung noi dung LCD   : 200 ms */
+  SCH_Add_Task(dht20_task_trigger, 30, 200);  /* do DHT20            : 2 s    */
+  SCH_Add_Task(led_heartbeat,      0, 100);   /* LED PA5             : 1 s    */
+/* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
@@ -130,7 +142,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	  SCH_Dispatch_Tasks();SCH_Dispatch_Tasks();
+	  SCH_Dispatch_Tasks();
   }
   /* USER CODE END 3 */
 }
