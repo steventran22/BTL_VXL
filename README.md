@@ -47,5 +47,4 @@ Tick scheduler = 10 ms (TIM2, PSC=6399, ARR=99 ở 64 MHz). Các task:
 2. Kiểm tra `SYS → Debug = Serial Wire` trong file `.ioc`.
 3. Build (Ctrl+B), cắm mạch XNUCLEO-F103RB, nạp bằng Run/Debug.
 
-## Kiểm thử
-`tests/host_sim/run.sh` mô phỏng toàn bộ máy trạng thái trên máy tính (phần cứng giả lập): kiểm tra chu kỳ AUTO, MANUAL, TUNING (giá trị hợp lệ/không hợp lệ, giữ nút, hủy), và chạy 60 s bấm nút ngẫu nhiên để xác nhận không bao giờ có 2 tuyến cùng Xanh.
+
