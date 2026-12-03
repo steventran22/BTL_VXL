@@ -46,5 +46,3 @@ Tick scheduler = 10 ms (TIM2, PSC=6399, ARR=99 ở 64 MHz). Các task:
 1. Mở thư mục `TrafficLight_BTL` bằng STM32CubeIDE (File → Open Projects from File System).
 2. Kiểm tra `SYS → Debug = Serial Wire` trong file `.ioc`.
 3. Build (Ctrl+B), cắm mạch XNUCLEO-F103RB, nạp bằng Run/Debug.
-
-
